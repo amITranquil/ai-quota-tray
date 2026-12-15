@@ -1,0 +1,11 @@
+# Never commit credentials
+*.credentials.json
+auth.json
+
+# Build output
+app/src-tauri/target/
+app/src-tauri/gen/
+app/node_modules/
+app/package-lock.json
+*.log
+.DS_Store

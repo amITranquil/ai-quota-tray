@@ -1,0 +1,14 @@
+{
+  "name": "ai-quota-tray",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Only needed to make installers / a macOS .app bundle. `cargo build` alone builds the app.",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}
