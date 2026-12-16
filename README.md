@@ -39,26 +39,42 @@ cargo build --release
 Run the result:
 
 - Windows: `app\src-tauri\target\release\ai-quota-tray.exe`
-- macOS / Linux: `app/src-tauri/target/release/ai-quota-tray`
+- Linux: `app/src-tauri/target/release/ai-quota-tray`
+- macOS: build the `.app` bundle (see [below](#macos)). Double-clicking the bare
+  `ai-quota-tray` binary in Finder opens it in Terminal, and it lives only as long as that Terminal window.
 
 The app appears in the tray or menu bar only, with no window or Dock icon. Left-click it for the popup.
 Right-click it for **Refresh now**, **Start at login** and **Quit**.
 
 > Windows often hides new tray icons behind the `^` arrow. Drag it onto the taskbar to keep it visible.
 
-#### Optional: installer or macOS `.app` bundle
+#### macOS
 
-You need [Node.js](https://nodejs.org) for this:
+Build `AI Quota Tray.app` (needs [Node.js](https://nodejs.org) as well as Rust):
+
+```sh
+cd app
+npm install
+npm run build -- --bundles app
+open "src-tauri/target/release/bundle/macos/AI Quota Tray.app"
+```
+
+Drag the `.app` into `/Applications` to keep it. Then:
+
+- Nothing opens on launch: look for the icon in the menu bar (top right) and click it.
+- On a MacBook with a notch, a full menu bar can hide the icon behind the notch. Launch the app
+  again: a second launch shows the popup of the running copy (top right of the screen).
+- The first time it runs, macOS asks whether *AI Quota Tray* may read the **Claude Code-credentials** Keychain item.
+  Choose **Always Allow**.
+- An app you built yourself isn't signed. If macOS blocks it, right-click it, choose **Open**, then **Open** again.
+
+#### Optional: installers
 
 ```sh
 cd app
 npm install
 npm run build              # all bundle types for your OS
-npm run build -- --bundles app   # macOS: just AI Quota Tray.app
 ```
-
-#### macOS notes
-
 - The first time it runs, macOS asks whether *AI Quota Tray* may read the **Claude Code-credentials** Keychain item.
   Choose **Always Allow**.
 - An app you built yourself isn't signed. If macOS blocks it, right-click it, choose **Open**, then **Open** again.
@@ -114,5 +130,7 @@ Issues and PRs are welcome, especially new providers. Add them to `docs/provider
 
 Claude Code, Codex ve Antigravity (`agy`) için kalan 5 saatlik ve haftalık kotayı tepside ya da menü çubuğunda gösteren küçük bir uygulama.
 Hazır dosya yok, kodu kendin derleyip çalıştırıyorsun: `cd app/src-tauri && cargo build --release`.
+macOS'ta `.app` paketini derle (`cd app && npm install && npm run build -- --bundles app`). Çıplak binary'ye çift tıklarsan Terminal'de açılır.
+Uygulama pencere açmaz, menü çubuğundaki ikona tıkla. İkon görünmüyorsa uygulamayı tekrar aç, açık olan kopyanın penceresi gelir.
 Windows'ta hiçbir şey kurmadan kullanmak istersen `powershell\Start-QuotaTray.vbs` dosyasına çift tıklaman yeterli.
 Token'lar sadece okunur ve yalnızca onları veren firmaya gönderilir.

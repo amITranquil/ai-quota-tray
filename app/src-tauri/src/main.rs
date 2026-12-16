@@ -242,6 +242,31 @@ fn toggle_popup(app: &AppHandle, rect: Rect) {
     start_refresh(app, false);
 }
 
+/// Show the popup without a tray click (e.g. the app was launched again).
+/// Uses the last tray position if known, else the top-right of the screen.
+fn show_popup_unanchored(app: &AppHandle) {
+    let Some(win) = app.get_webview_window(POPUP) else { return };
+    let size = win.outer_size().ok();
+    let has_anchor = app.state::<AppState>().0.lock().unwrap().anchor.is_some();
+    match size {
+        Some(sz) if has_anchor => place_popup(app, &win, sz.width as f64, sz.height as f64),
+        Some(sz) => {
+            if let Ok(Some(m)) = win.primary_monitor() {
+                let wa = m.work_area();
+                let margin = 8.0 * m.scale_factor();
+                let x = wa.position.x as f64 + wa.size.width as f64 - sz.width as f64 - margin;
+                let y = wa.position.y as f64 + margin;
+                let _ = win.set_position(PhysicalPosition::new(x.round() as i32, y.round() as i32));
+            }
+        }
+        None => {}
+    }
+    let _ = win.show();
+    let _ = win.set_focus();
+    emit_snapshot(app);
+    start_refresh(app, false);
+}
+
 fn hide_popup_now(app: &AppHandle) {
     if let Some(win) = app.get_webview_window(POPUP) {
         if win.is_visible().unwrap_or(false) {
@@ -284,8 +309,9 @@ fn fit_popup(app: AppHandle, height: f64) {
 
 fn main() {
     tauri::Builder::default()
-        // Must be registered first: a second launch just exits.
-        .plugin(tauri_plugin_single_instance::init(|_app, _args, _cwd| {}))
+        // Must be registered first: a second launch exits and shows the
+        // running instance's popup instead, so launching again isn't a no-op.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_popup_unanchored(app)))
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
         .manage(AppState(Mutex::new(State::default())))
         .invoke_handler(tauri::generate_handler![get_snapshot, refresh, hide_popup, fit_popup])
