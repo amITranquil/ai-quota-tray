@@ -352,6 +352,10 @@ fn agy_command(exe: &PathBuf) -> Command {
         Command::new(exe)
     };
     cmd.args(["usage", "--json"])
+        // agy checks for updates at most every 15 minutes and does it in a detached
+        // background process. On Windows that process opens its own console window,
+        // which CREATE_NO_WINDOW below cannot hide. Only the exact value "true" is honoured.
+        .env("AGY_CLI_DISABLE_AUTO_UPDATE", "true")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());

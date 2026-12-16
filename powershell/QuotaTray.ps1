@@ -204,6 +204,9 @@ $FetchCore = {
             else { $psi.FileName = $env:ComSpec; $psi.Arguments = "/c `"`"$exe`" usage --json`"" }
             $psi.UseShellExecute = $false
             $psi.CreateNoWindow = $true
+            # agy's auto-updater runs in a detached process with its own (visible) console
+            # window. Only the exact value 'true' is honoured.
+            $psi.EnvironmentVariables['AGY_CLI_DISABLE_AUTO_UPDATE'] = 'true'
             $psi.RedirectStandardOutput = $true
             $psi.RedirectStandardError = $true
             $psi.StandardOutputEncoding = [Text.Encoding]::UTF8
